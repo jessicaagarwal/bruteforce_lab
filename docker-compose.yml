@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  web:
+    build: ./web
+    container_name: bf_web
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - mongo
+    networks:
+      - bfnet
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:6.0
+    container_name: bf_mongo
+    environment:
+      MONGO_INITDB_DATABASE: bruteforce
+    networks:
+      - bfnet
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  attacker:
+    build: ./attacker
+    container_name: bf_attacker
+    depends_on:
+      - web
+    networks:
+      - bfnet
+    entrypoint: ["python", "attack.py"]
+
+networks:
+  bfnet:
+    driver: bridge
+
+volumes:
+  mongo_data:
